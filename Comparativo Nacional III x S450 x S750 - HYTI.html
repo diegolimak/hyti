@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposta Bradesco — HYTI · AMV</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+:root{
+  --brad:#00467F;--brad-l:#0066BB;--brad-xl:#1A8FFF;
+  --brad-pale:#D6E8FF;--brad-xpale:#EFF6FF;
+  --amil:#555;--amil-d:#3A3A3A;--amil-pale:#EFEFEF;
+  --gold:#F5A623;--gold-l:#FFD580;--gold-d:#C17D0A;
+  --green:#00875A;--green-pale:#D4F0E4;--green-xpale:#F0FAF6;
+  --red:#D0021B;
+  --dark:#0A1628;--navy:#0D2144;
+  --gray:#F4F7FB;--gray-mid:#E8EDF5;--gray-text:#6B7A99;
+  --white:#FFFFFF;
+  --sh:0 4px 24px rgba(10,22,40,.08);
+  --sh-pop:0 8px 40px rgba(10,22,40,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter','Segoe UI',Arial,sans-serif;background:#060F1E;color:var(--dark);overflow:hidden;height:100vh;}
+#deck{width:100%;height:100vh;position:relative;overflow:hidden;}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transform:translateX(60px);
+  transition:opacity .42s cubic-bezier(.4,0,.2,1),transform .42s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;background:var(--white);}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.slide.out{opacity:0;transform:translateX(-60px);pointer-events:none;}
+.slide.active .ani{animation:fadeUp .5s cubic-bezier(.4,0,.2,1) both;}
+.slide.active .ani-d1{animation-delay:.07s;}
+.slide.active .ani-d2{animation-delay:.14s;}
+.slide.active .ani-d3{animation-delay:.21s;}
+.slide.active .ani-d4{animation-delay:.28s;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+#bar{position:fixed;top:0;left:0;height:3px;
+  background:linear-gradient(90deg,var(--brad-l),var(--gold));
+  transition:width .42s cubic-bezier(.4,0,.2,1);z-index:9000;}
+#nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;z-index:8000;
+  background:rgba(6,15,30,.88);backdrop-filter:blur(20px);
+  padding:8px 18px;border-radius:50px;border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#nav button{background:rgba(255,255,255,.12);border:none;color:#fff;width:34px;height:34px;
+  border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .15s;}
+#nav button:hover{background:rgba(255,255,255,.28);transform:scale(1.08);}
+#nav button:disabled{opacity:.22;cursor:default;transform:none;}
+#ctr{color:rgba(255,255,255,.72);font-size:12px;font-weight:600;min-width:52px;text-align:center;letter-spacing:.5px;}
+#dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:8px;z-index:8000;}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;
+  transition:all .28s cubic-bezier(.4,0,.2,1);}
+.dot.active{background:#fff;height:22px;border-radius:4px;box-shadow:0 0 10px rgba(255,255,255,.4);}
+.dot:hover:not(.active){background:rgba(255,255,255,.5);}
+
+/* ── SLIDE CHROME ── */
+.sl-wrap{display:flex;flex-direction:column;height:100%;}
+.sl-head{padding:18px 48px 14px;border-bottom:1px solid var(--gray-mid);flex-shrink:0;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;position:relative;
+  background:linear-gradient(180deg,#FAFCFF,var(--white));}
+.sl-head::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--brad),var(--brad-l) 60%,transparent);}
+.sl-head-left h2{font-size:19px;font-weight:800;color:var(--dark);line-height:1.22;}
+.sl-head-left p{font-size:11px;color:var(--gray-text);margin-top:4px;}
+.sl-badge{background:var(--brad);color:#fff;font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;padding:5px 14px;border-radius:20px;
+  white-space:nowrap;margin-top:2px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,70,127,.3);}
+.sl-badge-gold{background:linear-gradient(135deg,var(--gold-d),var(--gold));color:#fff;
+  box-shadow:0 2px 12px rgba(245,166,35,.4);}
+.sl-body{flex:1;padding:16px 48px 80px;overflow-y:auto;}
+.sl-body::-webkit-scrollbar{width:3px;}
+.sl-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.08);border-radius:2px;}
+.sl-foot{background:var(--navy);color:rgba(255,255,255,.45);font-size:10px;font-weight:500;
+  padding:7px 48px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;letter-spacing:.3px;}
+.sl-foot span:first-child{color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.5px;}
+
+/* ── CAPA ── */
+.cover{background:linear-gradient(145deg,#060F1E 0%,#091A38 40%,#0D2E5A 70%,#0A1F45 100%);
+  display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;position:relative;overflow:hidden;}
+.cover-glow{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 60% 28%,rgba(0,102,187,.38) 0%,transparent 65%),
+             radial-gradient(ellipse 45% 38% at 18% 82%,rgba(245,166,35,.14) 0%,transparent 60%),
+             radial-gradient(ellipse 35% 28% at 88% 78%,rgba(0,135,90,.1) 0%,transparent 55%);}
+.cover-dots{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.cover-dots::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:36px 36px;}
+.cover-dots::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,transparent 40%,rgba(6,15,30,.6) 100%);}
+.cc{position:relative;z-index:2;max-width:880px;padding:40px;}
+.cc-pairs{display:flex;gap:20px;justify-content:center;margin-bottom:30px;flex-wrap:wrap;}
+.cc-pair{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;
+  padding:14px 20px;display:flex;align-items:center;gap:12px;}
+.cc-pair-from{text-align:center;}
+.cc-pair-from .pl{font-size:10px;color:rgba(255,255,255,.4);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.cc-pair-from .pn{font-size:13px;font-weight:700;padding:6px 14px;border-radius:7px;}
+.cc-pair-from .amil-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65);}
+.cc-pair-from .brad-pill{background:linear-gradient(135deg,var(--brad),var(--brad-l));border:1.5px solid var(--gold);color:#fff;}
+.cc-pair-arr{color:var(--gold);font-size:20px;filter:drop-shadow(0 0 8px rgba(245,166,35,.5));}
+.cc-pair-vidas{font-size:9px;color:rgba(255,255,255,.35);text-align:center;margin-top:6px;font-weight:500;}
+.cc-headline{font-size:40px;font-weight:900;line-height:1.1;margin-bottom:10px;letter-spacing:-1.5px;}
+.cc-headline span{color:var(--gold-l);}
+.cc-economy{background:linear-gradient(135deg,rgba(0,135,90,.2),rgba(0,135,90,.08));
+  border:1.5px solid rgba(0,135,90,.4);border-radius:14px;padding:14px 24px;
+  display:inline-flex;align-items:center;gap:16px;margin-bottom:22px;}
+.cc-eco-n{font-size:36px;font-weight:900;color:#4DD6A0;line-height:1;}
+.cc-eco-l{text-align:left;}
+.cc-eco-l strong{display:block;font-size:13px;font-weight:700;color:#fff;}
+.cc-eco-l span{font-size:11px;color:rgba(255,255,255,.55);}
+.cc-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.cc-tag{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:20px;
+  padding:5px 15px;font-size:11px;color:rgba(255,255,255,.75);font-weight:500;}
+.cc-tag-gold{background:rgba(245,166,35,.14);border-color:rgba(245,166,35,.32);color:var(--gold-l);}
+
+/* ── FINANCIAL ── */
+.fin-hero{background:linear-gradient(145deg,#060F1E,#0D2E5A);border-radius:18px;
+  padding:24px 30px;color:#fff;margin-bottom:14px;border:1px solid rgba(255,255,255,.07);
+  box-shadow:0 12px 48px rgba(6,15,30,.4);}
+.fin-hero h3{font-size:16px;font-weight:800;margin-bottom:16px;color:rgba(255,255,255,.85);}
+.fin-big{display:flex;align-items:center;gap:16px;margin-bottom:14px;flex-wrap:wrap;}
+.fin-big-n{font-size:52px;font-weight:900;color:#4DD6A0;line-height:1;letter-spacing:-2px;}
+.fin-big-r{text-align:left;}
+.fin-big-r strong{display:block;font-size:15px;font-weight:700;color:#fff;margin-bottom:3px;}
+.fin-big-r span{font-size:11px;color:rgba(255,255,255,.5);}
+.fin-sub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.fin-sub{background:rgba(255,255,255,.06);border-radius:10px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);}
+.fin-sub .n{font-size:20px;font-weight:800;color:var(--gold-l);line-height:1;margin-bottom:3px;}
+.fin-sub .l{font-size:10px;color:rgba(255,255,255,.5);line-height:1.4;}
+.cmp-monthly{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.cmp-month-card{border-radius:14px;padding:16px 18px;text-align:center;box-shadow:var(--sh);}
+.cmp-m-amil-now{background:#F7F7F7;border:1.5px solid #DDD;}
+.cmp-m-amil-proj{background:#FFF5F5;border:1.5px solid #FFCDD2;}
+.cmp-m-brad{background:linear-gradient(145deg,#E8F9F2,#D0F4E6);border:2px solid #80DEB8;
+  box-shadow:0 6px 24px rgba(0,135,90,.15);}
+.cmp-month-card .lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.cmp-m-amil-now .lbl{color:#888;}
+.cmp-m-amil-proj .lbl{color:#C62828;}
+.cmp-m-brad .lbl{color:#005A3C;}
+.cmp-month-card .val{font-size:22px;font-weight:900;line-height:1;margin-bottom:4px;}
+.cmp-m-amil-now .val{color:#555;}
+.cmp-m-amil-proj .val{color:#C62828;}
+.cmp-m-brad .val{color:#005A3C;}
+.cmp-month-card .sub{font-size:10px;color:var(--gray-text);}
+.cmp-m-brad .sub{color:#005A3C;font-weight:600;}
+.saving-row{background:linear-gradient(135deg,var(--brad),var(--brad-l));border-radius:12px;
+  padding:12px 20px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  box-shadow:0 6px 24px rgba(0,70,127,.25);}
+.saving-row h4{font-size:14px;font-weight:800;}
+.saving-row p{font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;}
+.saving-badge{background:var(--gold);color:#0A1628;font-size:13px;font-weight:900;
+  padding:8px 20px;border-radius:30px;white-space:nowrap;box-shadow:0 3px 12px rgba(245,166,35,.4);}
+
+/* ── STRATEGY TIMELINE ── */
+.timeline{display:flex;gap:0;margin-bottom:14px;position:relative;}
+.timeline::before{content:'';position:absolute;top:28px;left:14%;right:14%;height:3px;
+  background:linear-gradient(90deg,var(--brad),var(--gold),var(--green));border-radius:2px;}
+.tl-phase{flex:1;text-align:center;padding:0 8px;position:relative;}
+.tl-dot{width:22px;height:22px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#fff;position:relative;z-index:2;}
+.tl-dot-1{background:var(--brad);}
+.tl-dot-2{background:var(--gold-d);}
+.tl-dot-3{background:var(--green);}
+.tl-year{font-size:18px;font-weight:900;color:var(--dark);margin-bottom:4px;}
+.tl-card{background:var(--gray);border-radius:12px;padding:12px 14px;border:1px solid var(--gray-mid);text-align:left;}
+.tl-card h4{font-size:12px;font-weight:700;margin-bottom:6px;}
+.tl-card li{font-size:11px;color:var(--gray-text);line-height:1.7;margin-left:12px;}
+.tl-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 10px;border-radius:20px;margin-bottom:7px;}
+.tl-b-brad{background:var(--brad-pale);color:var(--brad);}
+.tl-b-amil{background:var(--amil-pale);color:var(--amil-d);}
+.tl-b-green{background:var(--green-pale);color:#005A3C;}
+
+/* ── PLAN COMPARISON ── */
+.plancmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;}
+.plancmp-block{border-radius:16px;overflow:hidden;box-shadow:var(--sh);}
+.pcb-head{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;}
+.pcb-head-amil{background:var(--amil-d);}
+.pcb-head-brad{background:linear-gradient(135deg,var(--brad),var(--brad-l));}
+.pcb-head h3{font-size:13px;font-weight:800;color:#fff;}
+.pcb-head span{font-size:10px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.1);
+  padding:2px 10px;border-radius:20px;}
+.pcb-body{border:1.5px solid var(--gray-mid);border-top:none;border-radius:0 0 16px 16px;}
+.pcb-row{display:flex;align-items:center;padding:9px 16px;border-bottom:1px solid var(--gray-mid);gap:10px;}
+.pcb-row:last-child{border-bottom:none;}
+.pcb-row .lbl{font-size:11.5px;color:var(--dark);flex:1;font-weight:500;}
+.pcb-row .val{font-size:12px;font-weight:700;}
+.pcb-row .ico{font-size:15px;flex-shrink:0;}
+.v-g{color:var(--green);}
+.v-b{color:var(--brad);}
+.v-r{color:var(--red);}
+.v-n{color:var(--gray-text);}
+.delta{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700;margin-left:4px;}
+.dg{background:var(--green-pale);color:#005A3C;}
+.dr{background:#FFE8E8;color:#A00;}
+.deq{background:var(--gray);color:var(--gray-text);}
+
+/* ── SEGURO VIAGEM ── */
+.sv-hero{background:linear-gradient(135deg,var(--brad),var(--brad-l) 60%,#1A6FC4);border-radius:16px;
+  padding:22px 28px;color:#fff;display:flex;align-items:center;gap:22px;margin-bottom:16px;
+  box-shadow:0 8px 32px rgba(0,70,127,.3);}
+.sv-hero-ico{font-size:52px;flex-shrink:0;}
+.sv-hero-txt h3{font-size:18px;font-weight:800;margin-bottom:5px;}
+.sv-hero-txt p{font-size:12px;color:rgba(255,255,255,.72);line-height:1.6;}
+.cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.ci{background:var(--gray);border-radius:9px;padding:9px 12px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.ci .cil{font-size:11px;color:var(--dark);}
+.ci .civ{font-size:12.5px;font-weight:700;color:var(--brad);white-space:nowrap;}
+.intl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ii{background:var(--brad-xpale);border-radius:9px;padding:9px 12px;border-left:3px solid var(--brad);}
+.ii .iil{font-size:10px;color:var(--gray-text);margin-bottom:2px;font-weight:500;}
+.ii .iiv{font-size:13px;font-weight:800;color:var(--brad);}
+
+/* ── NETWORK TABLE ── */
+.nt-wrap{border-radius:14px;border:1px solid var(--gray-mid);overflow:hidden;margin-bottom:12px;box-shadow:var(--sh);}
+.nt{width:100%;border-collapse:collapse;font-size:12px;}
+.nt thead th{padding:10px 13px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;position:sticky;top:0;z-index:3;}
+.nt tbody td{padding:8px 13px;border-bottom:1px solid var(--gray-mid);vertical-align:middle;}
+.nt tbody tr:last-child td{border-bottom:none;}
+.nt tbody tr:hover td{background:#F0F5FF!important;}
+.nth-dark{background:var(--navy);color:#fff;}
+.nth-amil{background:var(--amil-d);color:#fff;text-align:center;}
+.nth-brad{background:var(--brad);color:#fff;text-align:center;}
+.nth-rec{background:linear-gradient(135deg,var(--brad),var(--brad-l));color:#fff;text-align:center;}
+.rec-badge{display:block;background:var(--gold);color:#000;font-size:8px;font-weight:800;letter-spacing:.8px;padding:2px 8px;border-radius:20px;margin:3px auto 0;width:fit-content;}
+.ntc{text-align:center;}
+.sub{font-size:10px;color:var(--gray-text);display:block;margin-top:1px;}
+.ck-g{color:var(--green);font-weight:700;font-size:15px;}
+.ck-b{color:var(--brad);font-weight:700;font-size:15px;}
+.dx{color:#C8D2E0;font-size:15px;}
+.tag{display:inline-block;padding:2px 9px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:.2px;}
+.tag-new{background:var(--brad-pale);color:var(--brad);}
+.tag-exc{background:#FFFBE6;color:#7A5000;border:1px solid #F0CC5A;}
+.tag-amil{background:var(--amil-pale);color:#444;}
+.tag-all{background:var(--green-pale);color:#005A3C;}
+.row-brad td{background:#EFF6FF!important;}
+.row-gold td{background:#FFFBF0!important;}
+.row-amil td{background:#F9F9F9!important;}
+.row-eq td{background:#F4FDF9!important;}
+
+/* ── BANNER ── */
+.banner{border-radius:12px;padding:12px 16px;display:flex;align-items:flex-start;gap:12px;margin-bottom:11px;}
+.banner-ico{font-size:20px;flex-shrink:0;margin-top:1px;}
+.banner-txt strong{font-size:12px;font-weight:700;display:block;margin-bottom:2px;}
+.banner-txt span{font-size:11px;line-height:1.55;}
+.b-blue{background:var(--brad-xpale);border:1.5px solid var(--brad-pale);}
+.b-blue strong{color:var(--brad);}
+.b-gold{background:#FFFBF0;border:1.5px solid #EDD88A;}
+.b-gold strong{color:var(--gold-d);}
+.b-green{background:var(--green-xpale);border:1.5px solid #9FE0C2;}
+.b-green strong{color:#005A3C;}
+.b-gray{background:#F7F7F7;border:1.5px solid #DDD;}
+.b-gray strong{color:#555;}
+
+/* ── UTILS ── */
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.stat{flex:1;min-width:80px;border-radius:12px;padding:12px 14px;text-align:center;box-shadow:var(--sh);}
+.stat .n{font-size:24px;font-weight:800;line-height:1;}
+.stat .l{font-size:10px;font-weight:500;color:var(--gray-text);margin-top:4px;line-height:1.3;}
+.st-b{background:var(--brad-xpale);border:1px solid var(--brad-pale);}.st-b .n{color:var(--brad);}
+.st-g{background:var(--green-xpale);border:1px solid #9FE0C2;}.st-g .n{color:var(--green);}
+.st-n{background:var(--gray);border:1px solid var(--gray-mid);}.st-n .n{color:var(--dark);}
+.st-gold{background:#FFFBF0;border:1px solid #EDD88A;}.st-gold .n{color:var(--gold-d);}
+.section-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--gray-text);padding-bottom:7px;border-bottom:2px solid var(--gray-mid);margin-bottom:10px;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.p-green{background:var(--green-pale);color:#005A3C;}
+.p-blue{background:var(--brad-pale);color:var(--brad);}
+.p-gold{background:#FFF0C0;color:#7A5000;}
+.p-gray{background:#EEE;color:#888;}
+.rem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+.rem-card{border-radius:12px;padding:16px 18px;box-shadow:var(--sh);}
+.rem-brad{background:var(--brad-xpale);border:2px solid var(--brad-pale);}
+.rem-s45{background:#F6F6F6;border:2px solid #E0E0E0;}
+.rem-s75{background:var(--green-xpale);border:2px solid #9FE0C2;}
+.rem-card h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.rem-brad h4{color:var(--brad);}
+.rem-s45 h4{color:#555;}
+.rem-s75 h4{color:var(--green);}
+.rem-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:11px;}
+.rem-item:last-child{border-bottom:none;}
+.rem-item .rl{color:var(--gray-text);}
+.rem-item .rv{font-weight:700;font-size:12px;}
+.rem-brad .rv{color:var(--brad);}
+.rem-s45 .rv{color:#444;}
+.rem-s75 .rv{color:var(--green);}
+.rem-na{color:#B0BACE;font-style:italic;font-size:10px;}
+.cmp-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--gray-mid);box-shadow:var(--sh-pop);}
+.cmp-t{width:100%;border-collapse:collapse;font-size:12px;}
+.cmp-t th{padding:10px 14px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.cmp-t td{padding:9px 14px;border-bottom:1px solid var(--gray-mid);vertical-align:middle;}
+.cmp-t tr:last-child td{border-bottom:none;}
+.cmp-t tr:nth-child(even) td{background:var(--gray);}
+.cmp-t tr:hover td{background:#EEF3FF!important;}
+.cmp-col-brad{background:rgba(0,102,187,.05)!important;border-left:2px solid var(--brad-pale)!important;}
+.verdict-bar{background:linear-gradient(135deg,var(--brad),var(--brad-l));border-radius:12px;
+  padding:12px 18px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:12px;box-shadow:0 6px 24px rgba(0,70,127,.25);}
+.verdict-bar h4{font-size:13px;font-weight:800;}
+.verdict-bar p{font-size:10.5px;color:rgba(255,255,255,.65);margin-top:2px;}
+.verdict-badge{background:var(--gold);color:#0A1628;font-size:11.5px;font-weight:900;
+  padding:7px 18px;border-radius:30px;white-space:nowrap;box-shadow:0 3px 12px rgba(245,166,35,.4);}
+.prop-hero{background:linear-gradient(145deg,#060F1E,#0D2E5A);border-radius:18px;
+  padding:24px 28px;color:#fff;margin-bottom:14px;box-shadow:0 12px 48px rgba(6,15,30,.4);
+  border:1px solid rgba(255,255,255,.07);}
+.prop-hero h3{font-size:17px;font-weight:900;margin-bottom:6px;line-height:1.3;}
+.prop-hero>p{font-size:11.5px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:4px;}
+.step-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.step{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.055);
+  border-radius:11px;padding:11px 15px;border:1px solid rgba(255,255,255,.07);}
+.step .num{width:28px;height:28px;border-radius:50%;background:var(--gold);color:#0A1628;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0;}
+.step-body strong{display:block;font-size:12px;font-weight:700;margin-bottom:2px;color:#fff;}
+.step-body span{font-size:11px;color:rgba(255,255,255,.55);line-height:1.5;}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="deck">
+
+<!-- ══ S1 — CAPA ══ -->
+<div class="slide cover active">
+  <div class="cover-glow"></div><div class="cover-dots"></div>
+  <div class="cc">
+    <div class="cc-pairs ani">
+      <div class="cc-pair">
+        <div class="cc-pair-from">
+          <div class="pl">Amil atual · 125 vidas</div>
+          <div class="pn amil-pill">S450 — Enfermaria</div>
+        </div>
+        <div class="cc-pair-arr">→</div>
+        <div class="cc-pair-from">
+          <div class="pl">Bradesco proposta</div>
+          <div class="pn brad-pill">Nacional II — Enfermaria</div>
+        </div>
+      </div>
+      <div class="cc-pair">
+        <div class="cc-pair-from">
+          <div class="pl">Amil atual · 12 vidas</div>
+          <div class="pn amil-pill">S750 — Apartamento</div>
+        </div>
+        <div class="cc-pair-arr">→</div>
+        <div class="cc-pair-from">
+          <div class="pl">Bradesco proposta</div>
+          <div class="pn brad-pill">Nacional III — Apartamento</div>
+        </div>
+      </div>
+    </div>
+    <div class="cc-headline ani ani-d1">Migração Amil → Bradesco<br><span>por que é a decisão certa?</span></div>
+    <div class="cc-economy ani ani-d2">
+      <div class="cc-eco-n">R$ 185.700</div>
+      <div class="cc-eco-l">
+        <strong>Economia total estimada — 12 meses</strong>
+        <span>Plano de saúde + dental gratuito + desconto 2ª mensalidade</span>
+      </div>
+    </div>
+    <div class="cc-tags ani ani-d3">
+      <div class="cc-tag">🏢 HYTI · 137 vidas</div>
+      <div class="cc-tag">📍 DF · SP · MG</div>
+      <div class="cc-tag">📅 Maio / 2026</div>
+      <div class="cc-tag cc-tag-gold">✈️ Seguro Viagem incluso</div>
+      <div class="cc-tag cc-tag-gold">🦷 Dental gratuito 12 meses</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2 — DIFERENCIAL FINANCEIRO ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>💰 Diferencial Financeiro — Impacto Real para a HYTI</h2>
+      <p>Comparativo de custos projetados Amil 2026/2027 × Bradesco efetivo · Fonte: Proposta AMV Mai/2026</p>
+    </div>
+    <div class="sl-badge sl-badge-gold">Economia R$ 185.700</div>
+  </div>
+  <div class="sl-body">
+    <div class="fin-hero ani">
+      <h3>Economia total estimada nos próximos 12 meses</h3>
+      <div class="fin-big">
+        <div class="fin-big-n">R$ 185.700</div>
+        <div class="fin-big-r">
+          <strong>Economia direta vs. Amil projetado 2026/2027</strong>
+          <span>Considerando plano de saúde + dental gratuito + desconto 2ª mensalidade</span>
+        </div>
+      </div>
+      <div class="fin-sub-grid">
+        <div class="fin-sub">
+          <div class="n">R$ 164.600</div>
+          <div class="l">Economia no plano de saúde<br>(Amil projetado vs Bradesco efetivo)</div>
+        </div>
+        <div class="fin-sub">
+          <div class="n">R$ 21.100</div>
+          <div class="l">Dental gratuito 12 meses<br>custeado pela AMV</div>
+        </div>
+        <div class="fin-sub">
+          <div class="n">R$ 99.367</div>
+          <div class="l">Desconto 2ª mensalidade<br>Bradesco R$49.683 + AMV R$49.683</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmp-monthly ani ani-d1">
+      <div class="cmp-month-card cmp-m-amil-now">
+        <div class="lbl">Amil — Hoje</div>
+        <div class="val">R$ 97.947</div>
+        <div class="sub">/mês · sem dental</div>
+      </div>
+      <div class="cmp-month-card cmp-m-amil-proj">
+        <div class="lbl">Amil — Projetado +7%</div>
+        <div class="val">R$ 104.803</div>
+        <div class="sub">/mês · sem dental · 2026/2027</div>
+      </div>
+      <div class="cmp-month-card cmp-m-brad">
+        <div class="lbl">✅ Bradesco — Efetivo</div>
+        <div class="val">R$ 91.086</div>
+        <div class="sub">/mês · com dental · após incentivos</div>
+      </div>
+    </div>
+    <div class="saving-row ani ani-d2">
+      <div>
+        <h4>Custo anual Amil projetado: R$ 1.257.637 &nbsp;×&nbsp; Bradesco efetivo: R$ 1.093.037</h4>
+        <p>Composição Bradesco: 125 vidas Nacional II (Enfermaria) + 12 vidas Nacional III (Apartamento) · Mensalidade bruta R$ 99.367/mês</p>
+      </div>
+      <div class="saving-badge">- R$ 164.600/ano</div>
+    </div>
+    <div class="banner b-gold ani ani-d3" style="margin-top:12px;">
+      <div class="banner-ico">📋</div>
+      <div class="banner-txt">
+        <strong>Projeção Amil 2027/2028 — sem migração o impacto é ainda maior</strong>
+        <span>Com novo reajuste estimado de +7% em 2027/2028: mensalidade Amil subiria para R$ 112.139/mês · custo anual de R$ 1.345.672 · sem dental incluso.</span>
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Diferencial Financeiro · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S3 — ESTRATÉGIA 36 MESES ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>📅 Estratégia Recomendada pela AMV — Visão 36 Meses</h2>
+      <p>Planejamento que garante estabilidade financeira e mitigação de reajustes para a HYTI</p>
+    </div>
+    <div class="sl-badge">Estratégia AMV</div>
+  </div>
+  <div class="sl-body">
+    <div class="timeline ani">
+      <div class="tl-phase">
+        <div class="tl-dot tl-dot-1">1</div>
+        <div class="tl-year">2026</div>
+        <div class="tl-card">
+          <div class="tl-badge tl-b-brad">Bradesco Saúde</div>
+          <h4>Migração para Bradesco</h4>
+          <ul>
+            <li>Custo médio efetivo: <strong>R$ 91.086/mês</strong></li>
+            <li>Dental gratuito 12 meses (AMV)</li>
+            <li>Desconto 2ª mensalidade</li>
+            <li>Seguro Viagem para todos</li>
+            <li>Rede hospitalar ampliada no DF</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tl-phase">
+        <div class="tl-dot tl-dot-2">2</div>
+        <div class="tl-year">2027</div>
+        <div class="tl-card">
+          <div class="tl-badge tl-b-amil">Amil</div>
+          <h4>Retorno estratégico para Amil</h4>
+          <ul>
+            <li>Mensalidade estimada: <strong>R$ 85.600/mês</strong></li>
+            <li>Negociação favorecida pela saída</li>
+            <li>Operação planejada com antecedência</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tl-phase">
+        <div class="tl-dot tl-dot-3">≈</div>
+        <div class="tl-year">2026–2028</div>
+        <div class="tl-card">
+          <div class="tl-badge tl-b-green">Resultado</div>
+          <h4>Custo médio controlado</h4>
+          <ul>
+            <li>Média mensal ~<strong>R$ 91.000</strong> por 36 meses</li>
+            <li>Redução imediata de custo</li>
+            <li>Mitigação de reajustes futuros</li>
+            <li>Qualidade assistencial mantida</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="twocol ani ani-d1">
+      <div class="banner b-green">
+        <div class="banner-ico">🎯</div>
+        <div class="banner-txt">
+          <strong>Objetivo principal da estratégia AMV</strong>
+          <span>Redução imediata de custo + mitigação de reajustes futuros + manutenção e melhoria da qualidade assistencial para os colaboradores da HYTI.</span>
+        </div>
+      </div>
+      <div class="banner b-blue">
+        <div class="banner-ico">📞</div>
+        <div class="banner-txt">
+          <strong>Prazo — decisão até 14/05 pela manhã</strong>
+          <span>Prazo para recolhimento da documentação conforme alinhado com a diretoria HYTI. A AMV acompanha todo o processo de migração.</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg,#F0FDF9,#E0F9EF);border-radius:12px;padding:14px 18px;border:1.5px solid #9FE0C2;">
+      <div style="font-size:11px;font-weight:700;color:#005A3C;margin-bottom:6px;">💡 Por que essa estratégia funciona para a HYTI?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="text-align:center;background:rgba(0,135,90,.07);border-radius:8px;padding:10px;">
+          <div style="font-size:20px;font-weight:900;color:#005A3C;">R$ 185.700</div>
+          <div style="font-size:10px;color:var(--gray-text);">Economia imediata<br>em 12 meses</div>
+        </div>
+        <div style="text-align:center;background:rgba(0,135,90,.07);border-radius:8px;padding:10px;">
+          <div style="font-size:20px;font-weight:900;color:#005A3C;">+7%</div>
+          <div style="font-size:10px;color:var(--gray-text);">Reajuste Amil evitado<br>em 2026/2027</div>
+        </div>
+        <div style="text-align:center;background:rgba(0,135,90,.07);border-radius:8px;padding:10px;">
+          <div style="font-size:20px;font-weight:900;color:#005A3C;">36 meses</div>
+          <div style="font-size:10px;color:var(--gray-text);">Custo médio<br>controlado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Estratégia 36 meses · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S4 — COMPARATIVO DOS PLANOS ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>Comparativo dos Planos — Par a Par</h2>
+      <p>Amil S450 → Nacional II (Enfermaria) · Amil S750 → Nacional III (Apartamento) · Acomodação equivalente em cada par</p>
+    </div>
+    <div class="sl-badge">Equivalências</div>
+  </div>
+  <div class="sl-body">
+    <div class="plancmp ani">
+      <!-- PAR 1 -->
+      <div class="plancmp-block">
+        <div class="pcb-head pcb-head-amil">
+          <h3>Amil S450 → Bradesco Nacional II</h3>
+          <span>125 vidas · Enfermaria</span>
+        </div>
+        <div class="pcb-body">
+          <div class="pcb-row"><span class="ico">🛏️</span><span class="lbl">Acomodação</span><span class="val v-n">Enfermaria <span class="delta deq">= igual</span></span></div>
+          <div class="pcb-row"><span class="ico">💳</span><span class="lbl">Coparticipação</span><span class="val v-n">Equivalente <span class="delta deq">= igual</span></span></div>
+          <div class="pcb-row"><span class="ico">✈️</span><span class="lbl">Seguro Viagem</span><span class="val v-r">✗ Amil</span><span class="delta dg">✓ Bradesco</span></div>
+          <div class="pcb-row"><span class="ico">🏥</span><span class="lbl">Hosp. Anchieta DF</span><span class="val v-r">✗ Amil S450</span><span class="delta dg">✓ N.II</span></div>
+          <div class="pcb-row"><span class="ico">🏥</span><span class="lbl">Hosp. Santa Luzia DF</span><span class="val v-r">✗ Amil S450</span><span class="delta dg">✓ N.II</span></div>
+          <div class="pcb-row"><span class="ico">⭐</span><span class="lbl">CEUTA · HODF · Hosp. Coração</span><span class="val v-r">✗ Amil</span><span class="delta dg">✓ N.II</span></div>
+          <div class="pcb-row"><span class="ico">💰</span><span class="lbl">Reembolso consultas</span><span class="val v-n">R$67,20</span><span class="delta dg">R$76,84 ▲14%</span></div>
+          <div class="pcb-row"><span class="ico">💰</span><span class="lbl">Reembolso psico/nutri/fono</span><span class="val v-g">✓ Amil</span><span class="delta dr">✗ N.II</span></div>
+          <div class="pcb-row"><span class="ico">👶</span><span class="lbl">HOB · PAI (DF)</span><span class="val v-g">✓ Amil</span><span class="delta dr">✗ N.II</span></div>
+          <div class="pcb-row"><span class="ico">🦷</span><span class="lbl">Plano Odontológico</span><span class="val v-n">Amil Dental</span><span class="delta dg">Bradesco Dental</span></div>
+          <div class="pcb-row"><span class="ico">📍</span><span class="lbl">Interior SP e MG</span><span class="val v-n">Parcial</span><span class="delta dg">Mais ampla</span></div>
+        </div>
+      </div>
+      <!-- PAR 2 -->
+      <div class="plancmp-block">
+        <div class="pcb-head pcb-head-brad">
+          <h3>Amil S750 → Bradesco Nacional III</h3>
+          <span>12 vidas · Apartamento</span>
+        </div>
+        <div class="pcb-body">
+          <div class="pcb-row"><span class="ico">🛏️</span><span class="lbl">Acomodação</span><span class="val v-n">Apartamento <span class="delta deq">= igual</span></span></div>
+          <div class="pcb-row"><span class="ico">💳</span><span class="lbl">Coparticipação</span><span class="val v-n">Equivalente <span class="delta deq">= igual</span></span></div>
+          <div class="pcb-row"><span class="ico">✈️</span><span class="lbl">Seguro Viagem</span><span class="val v-r">✗ Amil</span><span class="delta dg">✓ Bradesco</span></div>
+          <div class="pcb-row"><span class="ico">🏥</span><span class="lbl">Hosp. Anchieta · Santa Luzia</span><span class="val v-g">✓ S750</span><span class="val v-b" style="margin-left:6px">✓ N.III</span></div>
+          <div class="pcb-row"><span class="ico">⭐</span><span class="lbl">CEUTA · HODF · Hosp. Coração</span><span class="val v-r">✗ Amil</span><span class="delta dg">✓ N.III</span></div>
+          <div class="pcb-row"><span class="ico">💰</span><span class="lbl">Reembolso consultas</span><span class="val v-n">R$95,20</span><span class="delta dr">R$76,84 ▼19%</span></div>
+          <div class="pcb-row"><span class="ico">💰</span><span class="lbl">Reembolso psico/nutri/fono</span><span class="val v-g">✓ Amil</span><span class="delta dr">✗ N.III</span></div>
+          <div class="pcb-row"><span class="ico">👶</span><span class="lbl">HOB · PAI (DF)</span><span class="val v-g">✓ Amil</span><span class="delta dr">✗ N.III</span></div>
+          <div class="pcb-row"><span class="ico">🦷</span><span class="lbl">Plano Odontológico</span><span class="val v-n">Amil Dental</span><span class="delta dg">Bradesco Dental</span></div>
+          <div class="pcb-row"><span class="ico">📍</span><span class="lbl">Interior SP e MG</span><span class="val v-n">Parcial</span><span class="delta dg">Mais ampla</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="banner b-gold ani ani-d2">
+      <div class="banner-ico">⚠️</div>
+      <div class="banner-txt">
+        <strong>Reembolso de S750 → Nacional III: único ponto de atenção para as 12 vidas</strong>
+        <span>Para os 12 beneficiários que migram do S750 para o Nacional III, o reembolso de consultas reduz de R$95,20 para R$76,84. Reembolso de psicólogos e nutricionistas fora da rede também deixa de existir. Verificar o perfil de uso dessas 12 vidas.</span>
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Comparativo Par a Par · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S5 — SEGURO VIAGEM ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>✈️ Seguro Viagem — Benefício que a Amil não oferece</h2>
+      <p>Incluso para todos os 137 beneficiários · Ativação automática · Sem custo adicional · Central 24h</p>
+    </div>
+    <div class="sl-badge">Exclusivo Bradesco</div>
+  </div>
+  <div class="sl-body">
+    <div class="sv-hero ani">
+      <div class="sv-hero-ico">✈️</div>
+      <div class="sv-hero-txt">
+        <h3>Toda a equipe HYTI viaja protegida a partir do 1º dia</h3>
+        <p>Ativo automaticamente em qualquer deslocamento acima de 100 km — viagens de negócios ou lazer, Brasil e exterior. A empresa não paga nada a mais por esse benefício.<br>
+        Cobertura médica no exterior: <strong style="color:var(--gold-l);font-size:20px;">R$ 190.800</strong></p>
+      </div>
+    </div>
+    <div class="twocol ani ani-d1">
+      <div>
+        <div class="section-title">🇧🇷 Coberturas Incluídas</div>
+        <div class="cov-grid">
+          <div class="ci"><span class="cil">Despesas médicas e hospitalares no exterior</span><span class="civ">R$ 190.800</span></div>
+          <div class="ci"><span class="cil">Traslado de corpo</span><span class="civ">R$ 51.800</span></div>
+          <div class="ci"><span class="cil">Regresso sanitário</span><span class="civ">R$ 10.000</span></div>
+          <div class="ci"><span class="cil">Traslado médico de emergência</span><span class="civ">R$ 10.000</span></div>
+          <div class="ci"><span class="cil">Envio de acompanhante</span><span class="civ">R$ 10.000</span></div>
+          <div class="ci"><span class="cil">Hospedagem após alta hospitalar</span><span class="civ">R$ 1.000</span></div>
+          <div class="ci"><span class="cil">Reembolso farmacêutico na viagem</span><span class="civ">R$ 500</span></div>
+          <div class="ci"><span class="cil">Indenização por perda de bagagem</span><span class="civ">R$ 200</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">🌍 Assistência Internacional</div>
+        <div class="intl-grid">
+          <div class="ii"><div class="iil">Europa (Schengen)</div><div class="iiv">€ 30.000</div></div>
+          <div class="ii"><div class="iil">Demais países</div><div class="iiv">US$ 10.000</div></div>
+          <div class="ii"><div class="iil">Odontológica de emergência</div><div class="iiv">US$ 500</div></div>
+          <div class="ii"><div class="iil">Auxílio fiança judicial</div><div class="iiv">US$ 1.000</div></div>
+          <div class="ii"><div class="iil">Indicação jurídica internacional</div><div class="iiv">US$ 1.000</div></div>
+          <div class="ii"><div class="iil">Central de Assistência 24h</div><div class="iiv" style="font-size:11px;font-weight:600">Toda a viagem</div></div>
+        </div>
+        <div class="banner b-gray" style="margin-top:10px;">
+          <div class="banner-ico">❌</div>
+          <div class="banner-txt">
+            <strong>Amil S450 e S750 não incluem Seguro Viagem</strong>
+            <span>Para cobertura equivalente a HYTI precisaria contratar seguro separado — custo adicional por colaborador em cada viagem.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Seguro Viagem · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S6 — REDE DF ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>Rede DF — O que o Bradesco acrescenta</h2>
+      <p>Bradesco Ref. Abril/2026 · Amil Ref. 13/05/2026 · Nacional II e III compartilham a mesma rede hospitalar no DF</p>
+    </div>
+    <div class="sl-badge">Distrito Federal</div>
+  </div>
+  <div class="sl-body">
+    <div class="stats ani">
+      <div class="stat st-b"><div class="n">24+</div><div class="l">Hospitais<br>Bradesco N.II/III</div></div>
+      <div class="stat st-n"><div class="n">20+</div><div class="l">Hospitais<br>Amil S450</div></div>
+      <div class="stat st-n"><div class="n">22+</div><div class="l">Hospitais<br>Amil S750</div></div>
+      <div class="stat st-gold"><div class="n">5+</div><div class="l">Novos hospitais<br>vs Amil S450</div></div>
+    </div>
+    <div class="nt-wrap ani ani-d1">
+      <table class="nt">
+        <thead>
+          <tr>
+            <th class="nth-dark" style="text-align:left;width:42%;">Hospital / Unidade</th>
+            <th class="nth-amil">Amil S450</th>
+            <th class="nth-amil">Amil S750</th>
+            <th class="nth-rec">Bradesco N.II/III<span class="rec-badge">RECOMENDADO</span></th>
+            <th class="nth-dark" style="text-align:center;font-size:9px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-eq"><td><strong>Santa Helena, São Francisco, Daher, Alvorada</strong><span class="sub">Compartilhados — cobertura nos 3 planos</span></td>
+            <td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-b">✓</span></td>
+            <td class="ntc"><span class="tag tag-all">Em todos</span></td></tr>
+          <tr class="row-eq"><td><strong>Maternidade Brasília, Santa Marta, Brasília, Prontonorte</strong><span class="sub">Compartilhados — cobertura nos 3 planos</span></td>
+            <td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-b">✓</span></td>
+            <td class="ntc"><span class="tag tag-all">Em todos</span></td></tr>
+          <tr class="row-eq"><td><strong>Águas Claras, São Mateus, Maria Auxiliadora, Santa Lúcia</strong><span class="sub">Compartilhados — cobertura nos 3 planos</span></td>
+            <td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-b">✓</span></td>
+            <td class="ntc"><span class="tag tag-all">Em todos</span></td></tr>
+          <tr class="row-brad"><td><strong>🆕 Hospital Anchieta</strong><span class="sub">H · PS · M · A — não no Amil S450</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="ck-g">✓</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">H·PS·M·A</span></td>
+            <td class="ntc"><span class="tag tag-new">Novo vs S450</span></td></tr>
+          <tr class="row-brad"><td><strong>🆕 Hospital Santa Luzia</strong><span class="sub">H · PS · M · A — não no Amil S450</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="ck-g">✓</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">H·PS·M·A</span></td>
+            <td class="ntc"><span class="tag tag-new">Novo vs S450</span></td></tr>
+          <tr class="row-brad"><td><strong>🆕 Hospital Urológico de Brasília (CAU)</strong><span class="sub">H · A — Urologia especializada</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="ck-g">✓</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">H·A</span></td>
+            <td class="ntc"><span class="tag tag-new">Novo vs S450</span></td></tr>
+          <tr class="row-gold"><td><strong>⭐ CEUTA — Alta Complexidade</strong><span class="sub">HDIA — exclusivo Bradesco no DF</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="dx">—</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">HDIA</span></td>
+            <td class="ntc"><span class="tag tag-exc">Excl. Bradesco</span></td></tr>
+          <tr class="row-gold"><td><strong>⭐ HODF — Oftalmologia especializada</strong><span class="sub">HDIA — exclusivo Bradesco no DF</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="dx">—</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">HDIA</span></td>
+            <td class="ntc"><span class="tag tag-exc">Excl. Bradesco</span></td></tr>
+          <tr class="row-gold"><td><strong>⭐ Hospital do Coração do Brasil</strong><span class="sub">H · A — Cardiologia especializada</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="dx">—</span></td>
+            <td class="ntc"><span class="ck-b">✓</span><span class="sub">H·A</span></td>
+            <td class="ntc"><span class="tag tag-exc">Excl. Bradesco</span></td></tr>
+          <tr class="row-gold"><td><strong>⭐ Clínica Crescer Psiquiatria · Inst. Cirurgia do Lago</strong><span class="sub">Saúde mental e cirurgias especializadas</span></td>
+            <td class="ntc"><span class="dx">—</span></td><td class="ntc"><span class="dx">—</span></td>
+            <td class="ntc"><span class="ck-b">✓</span></td>
+            <td class="ntc"><span class="tag tag-exc">Excl. Bradesco</span></td></tr>
+          <tr class="row-amil"><td><strong>HOB · PAI · ISOB · Hospital Anna Nery</strong><span class="sub">Obstetrícia e pediatria — exclusivos Amil no DF</span></td>
+            <td class="ntc"><span class="ck-g">✓</span></td><td class="ntc"><span class="ck-g">✓</span></td>
+            <td class="ntc"><span class="dx">—</span></td>
+            <td class="ntc"><span class="tag tag-amil">Fica na Amil</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Rede DF · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S7 — REDE SP / MG ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>Rede SP e MG — Cobertura Nacional Mais Ampla</h2>
+      <p>Bradesco N.II e N.III têm significativamente maior cobertura no interior do Brasil</p>
+    </div>
+    <div class="sl-badge">São Paulo · Minas Gerais</div>
+  </div>
+  <div class="sl-body">
+    <div class="twocol ani">
+      <div>
+        <div class="section-title">São Paulo</div>
+        <div class="stats" style="margin-bottom:10px;">
+          <div class="stat st-b" style="flex:1"><div class="n" style="font-size:20px">200+</div><div class="l">Hospitais<br>Bradesco N.II/III</div></div>
+          <div class="stat st-n" style="flex:1"><div class="n" style="font-size:20px">150+</div><div class="l">Hospitais<br>Amil S450/S750</div></div>
+        </div>
+        <div class="banner b-blue" style="margin-bottom:8px;">
+          <div class="banner-ico">📍</div>
+          <div class="banner-txt">
+            <strong>Interior de SP — grande vantagem Bradesco</strong>
+            <span>250+ cidades no interior paulista cobertas. Amil concentra-se na capital e Grande SP.</span>
+          </div>
+        </div>
+        <div class="banner b-gray" style="margin-bottom:8px;">
+          <div class="banner-ico">🏥</div>
+          <div class="banner-txt">
+            <strong>Rede Própria Amil em SP — deixa para trás</strong>
+            <span>Pitangueiras · Carlos Chagas · Luz · Vitória · Ana Costa · Ipiranga. Não disponíveis no Bradesco.</span>
+          </div>
+        </div>
+        <div style="background:var(--gray);border-radius:10px;padding:11px 14px;border:1px solid var(--gray-mid);">
+          <div style="font-size:10px;font-weight:700;color:var(--dark);margin-bottom:5px;">Hospitais compartilhados em SP:</div>
+          <div style="font-size:11px;line-height:2;color:var(--dark);">Oswaldo Cruz · São Luiz Rede D'Or · São Camilo · Beneficência Portuguesa · Samaritano · Alemão Oswaldo Cruz · HCor · Santa Paula · AC Camargo · Fleury</div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title">Minas Gerais</div>
+        <div class="stats" style="margin-bottom:10px;">
+          <div class="stat st-b" style="flex:1"><div class="n" style="font-size:20px">100+</div><div class="l">Hospitais<br>Bradesco N.II/III</div></div>
+          <div class="stat st-n" style="flex:1"><div class="n" style="font-size:20px">60+</div><div class="l">Hospitais<br>Amil S450/S750</div></div>
+        </div>
+        <div class="banner b-green" style="margin-bottom:8px;">
+          <div class="banner-ico">✅</div>
+          <div class="banner-txt">
+            <strong>Mater Dei BH e Vila da Serra — presentes nos 3 planos</strong>
+            <span>Hospital Mater Dei BH (H/PS/A) e Hospital Vila da Serra (H/M/A, Nova Lima) estão no Bradesco N.II/III, Amil S450 e S750.</span>
+          </div>
+        </div>
+        <div class="banner b-blue" style="margin-bottom:8px;">
+          <div class="banner-ico">📍</div>
+          <div class="banner-txt">
+            <strong>Interior MG — vantagem significativa Bradesco</strong>
+            <span>HC-UFMG · Santa Casa BH · Vera Cruz · Semper · Montes Claros (Norte MG) · Triângulo Mineiro · Zona da Mata · Vale do Aço</span>
+          </div>
+        </div>
+        <div style="background:var(--gray);border-radius:10px;padding:11px 14px;border:1px solid var(--gray-mid);">
+          <div style="font-size:10px;font-weight:700;color:var(--dark);margin-bottom:5px;">Hospitais compartilhados em BH:</div>
+          <div style="font-size:11px;line-height:2;color:var(--dark);">Lifecenter · Felício Rocho · Madre Teresa · Biocor Cardiologia · Oncoclínicas · Unimed BH · Arnaldo Gavazza (JF) · Evangélico (Uberlândia)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Redes SP e MG · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S8 — RESUMO COMPARATIVO ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>Resumo — Amil × Bradesco · Todos os quesitos</h2>
+      <p>Visão consolidada para facilitar a decisão · Acomodação equivalente em cada par de migração</p>
+    </div>
+    <div class="sl-badge">Comparativo Geral</div>
+  </div>
+  <div class="sl-body">
+    <div class="verdict-bar ani">
+      <div>
+        <h4>✅ Bradesco Nacional II/III — Plano Recomendado para a HYTI</h4>
+        <p>Economia de R$185.700 · Seguro Viagem para todos · Rede DF ampliada · Dental gratuito 12 meses · Acomodação equivalente</p>
+      </div>
+      <div class="verdict-badge">RECOMENDADO</div>
+    </div>
+    <div class="cmp-wrap ani ani-d1">
+      <table class="cmp-t">
+        <thead>
+          <tr>
+            <th style="background:var(--navy);color:#fff;text-align:left;">Quesito</th>
+            <th style="background:var(--amil-d);color:#fff;text-align:center;">Amil S450<br><small style="font-weight:400;font-size:9px;">Enfermaria · 125 vidas</small></th>
+            <th style="background:#3A6B4A;color:#fff;text-align:center;">Amil S750<br><small style="font-weight:400;font-size:9px;">Apartamento · 12 vidas</small></th>
+            <th style="background:linear-gradient(135deg,var(--brad),var(--brad-l));color:#fff;text-align:center;">Bradesco N.II / N.III ⭐<br><small style="font-weight:400;font-size:9px;">Enf. (125) · Apart. (12) · Recomendado</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>🛏️ Acomodação</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">Enfermaria</span></td>
+            <td style="text-align:center"><span class="pill p-green">Apartamento</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">Enf. → N.II · Apart. → N.III</span></td>
+          </tr>
+          <tr style="background:#FFFBF0!important;"><td><strong>💰 Economia anual</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">—</span></td>
+            <td style="text-align:center"><span class="pill p-gray">—</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-green">R$ 164.600 + R$ 21.100</span></td>
+          </tr>
+          <tr><td><strong>✈️ Seguro Viagem</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">✗ Não tem</span></td>
+            <td style="text-align:center"><span class="pill p-gray">✗ Não tem</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-green">✓ Exclusivo</span></td>
+          </tr>
+          <tr><td><strong>💳 Coparticipação</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">Conforme tabela</span></td>
+            <td style="text-align:center"><span class="pill p-gray">Conforme tabela</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">Equivalente ao par</span></td>
+          </tr>
+          <tr style="background:#FFFBF0!important;"><td><strong>🏥 Anchieta · Santa Luzia DF</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">✗ S450</span></td>
+            <td style="text-align:center"><span class="pill p-green">✓ S750</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">✓ H·PS·M·A</span></td>
+          </tr>
+          <tr><td><strong>⭐ CEUTA · HODF · Hosp. Coração</strong></td>
+            <td style="text-align:center"><span class="pill p-gray">✗</span></td>
+            <td style="text-align:center"><span class="pill p-gray">✗</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">✓ Exclusivo</span></td>
+          </tr>
+          <tr><td><strong>🏥 Mater Dei BH · Vila da Serra MG</strong></td>
+            <td style="text-align:center"><span class="pill p-green">✓</span></td>
+            <td style="text-align:center"><span class="pill p-green">✓</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">✓</span></td>
+          </tr>
+          <tr style="background:#FFFBF0!important;"><td><strong>📍 Interior SP e MG</strong></td>
+            <td style="text-align:center"><span class="pill p-gold">Parcial</span></td>
+            <td style="text-align:center"><span class="pill p-gold">Parcial</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">Ampla</span></td>
+          </tr>
+          <tr><td><strong>💰 Reembolso consultas fora da rede</strong></td>
+            <td style="text-align:center;font-weight:700;font-size:12px;color:#555;">R$ 67,20</td>
+            <td style="text-align:center;font-weight:700;font-size:12px;color:#3A6B4A;">R$ 95,20</td>
+            <td style="text-align:center;font-weight:700;font-size:12px;color:var(--brad);" class="cmp-col-brad">R$ 76,84</td>
+          </tr>
+          <tr><td><strong>💰 Reembolso psico · fono · nutri</strong></td>
+            <td style="text-align:center"><span class="pill p-green">✓ Sim</span></td>
+            <td style="text-align:center"><span class="pill p-green">✓ Sim</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-gray">✗ Não</span></td>
+          </tr>
+          <tr><td><strong>👶 HOB e PAI (DF)</strong></td>
+            <td style="text-align:center"><span class="pill p-green">✓</span></td>
+            <td style="text-align:center"><span class="pill p-green">✓</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-gray">✗</span></td>
+          </tr>
+          <tr style="background:#FFFBF0!important;"><td><strong>🦷 Plano Odontológico</strong></td>
+            <td style="text-align:center"><span class="pill p-green">Amil Dental</span></td>
+            <td style="text-align:center"><span class="pill p-green">Amil Dental</span></td>
+            <td style="text-align:center" class="cmp-col-brad"><span class="pill p-blue">Grátis 12m (AMV)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>Comparativo · HYTI · Maio/2026</span></div>
+</div>
+
+<!-- ══ S9 — PROPOSTA FINAL ══ -->
+<div class="slide sl-wrap">
+  <div class="sl-head">
+    <div class="sl-head-left">
+      <h2>🚀 Conclusão e Próximos Passos</h2>
+      <p>Proposta de migração Amil → Bradesco · HYTI · AMV · Maio/2026</p>
+    </div>
+    <div class="sl-badge">Proposta</div>
+  </div>
+  <div class="sl-body">
+    <div class="prop-hero ani">
+      <h3>✅ A migração para Bradesco N.II / N.III é a decisão certa para a HYTI</h3>
+      <p>Mesma acomodação, coparticipação equivalente — com economia real, benefícios novos e rede hospitalar ampliada.</p>
+      <ul class="step-list">
+        <li class="step">
+          <div class="num">1</div>
+          <div class="step-body">
+            <strong>💰 R$ 185.700 de economia estimada nos próximos 12 meses</strong>
+            <span>R$164.600 no plano + R$21.100 em dental gratuito. Mensalidade efetiva Bradesco: R$91.086/mês vs Amil projetado R$104.803/mês.</span>
+          </div>
+        </li>
+        <li class="step">
+          <div class="num">2</div>
+          <div class="step-body">
+            <strong>✈️ Seguro Viagem automático para todos os 137 colaboradores</strong>
+            <span>R$190.800 no exterior, €30.000 na Europa, ativo a partir de 100km. Benefício exclusivo Bradesco — Amil não oferece em nenhum plano.</span>
+          </div>
+        </li>
+        <li class="step">
+          <div class="num">3</div>
+          <div class="step-body">
+            <strong>🏥 Rede hospitalar mais especializada no DF para as 125 vidas S450</strong>
+            <span>Hospital Anchieta, Santa Luzia (H/PS/M/A), CEUTA, HODF, Hospital do Coração — todos indisponíveis no Amil S450, disponíveis no Nacional II.</span>
+          </div>
+        </li>
+        <li class="step">
+          <div class="num">4</div>
+          <div class="step-body">
+            <strong>📅 Estratégia 36 meses: Bradesco 2026 → Amil 2027 (est. R$85.600/mês)</strong>
+            <span>Plano estruturado pela AMV que mantém custo médio controlado por 36 meses, mitigando reajustes e maximizando o poder de negociação da HYTI.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="twocol ani ani-d1">
+      <div class="banner b-gold">
+        <div class="banner-ico">⚠️</div>
+        <div class="banner-txt">
+          <strong>Verificar antes de fechar — 12 vidas S750 → N.III</strong>
+          <span>· Reembolso consultas reduz: R$95,20 → R$76,84<br>
+          · Reembolso psico/nutri/fono: deixa de existir<br>
+          · HOB e PAI: não disponíveis no Bradesco<br>
+          · Avaliar perfil de uso das 12 vidas (diretoria)</span>
+        </div>
+      </div>
+      <div class="banner b-green">
+        <div class="banner-ico">📞</div>
+        <div class="banner-txt">
+          <strong>Próximo passo — até 14/05 pela manhã</strong>
+          <span>Decisão e recolhimento da documentação conforme alinhado. A AMV acompanha todo o processo de migração e está disponível para esclarecer qualquer dúvida da diretoria HYTI.</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:10px;background:linear-gradient(135deg,rgba(0,70,127,.06),rgba(0,102,187,.04));border-radius:11px;padding:11px 17px;border:1px solid var(--brad-pale);display:flex;align-items:center;justify-content:space-between;gap:16px;">
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--brad);">Corretora Amor à Vida — AMV</div>
+        <div style="font-size:10px;color:var(--gray-text);margin-top:2px;">Especialistas em Planos de Saúde e Seguros de Vida · SUSEP 2020059903</div>
+      </div>
+      <div style="font-size:10px;color:var(--gray-text);text-align:right;line-height:1.6;">
+        Material confidencial · Uso exclusivo HYTI<br>Informações sujeitas a confirmação com as operadoras
+      </div>
+    </div>
+  </div>
+  <div class="sl-foot"><span>Corretora Amor à Vida</span><span>HYTI · Proposta de Migração · Maio/2026</span></div>
+</div>
+
+</div>
+<div id="dots"></div>
+<div id="nav">
+  <button id="bp" onclick="go(-1)" disabled>&#8592;</button>
+  <span id="ctr">1 / 9</span>
+  <button id="bn" onclick="go(1)">&#8594;</button>
+</div>
+<script>
+const slides=document.querySelectorAll('.slide');
+const dots=document.getElementById('dots');
+const bar=document.getElementById('bar');
+const ctr=document.getElementById('ctr');
+const bp=document.getElementById('bp');
+const bn=document.getElementById('bn');
+let cur=0,N=slides.length;
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>go(i-cur);
+  dots.appendChild(d);
+});
+function go(delta){
+  const nxt=cur+delta;
+  if(nxt<0||nxt>=N)return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  setTimeout(()=>slides[cur].classList.remove('out'),450);
+  cur=nxt;
+  slides[cur].classList.add('active');
+  slides[cur].scrollTop=0;
+  update();
+}
+function update(){
+  dots.querySelectorAll('.dot').forEach((d,i)=>d.className='dot'+(i===cur?' active':''));
+  bar.style.width=((cur+1)/N*100)+'%';
+  ctr.textContent=(cur+1)+' / '+N;
+  bp.disabled=cur===0;
+  bn.disabled=cur===N-1;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+});
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50)go(dx<0?1:-1);
+},{passive:true});
+update();
+</script>
+</body>
+</html>
